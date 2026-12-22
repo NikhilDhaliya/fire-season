@@ -26,6 +26,7 @@ else: the islands, the jet, the clouds, the fire and every sound are made by cod
 | Camera | C | |
 | Sound | M | In the pause menu |
 | Pause | Esc | Pause button, top left |
+| Invert vertical | In Controls and the pause menu | In Controls and the pause menu |
 
 ## How to play
 

@@ -50,7 +50,7 @@ h2 { margin: 0; font: 600 26px/1.2 var(--text) }
 .box ul { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; font-size: 15.5px } .box li { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 42px; border-bottom: 1px solid var(--line) } .box li span { display: flex; gap: 6px; color: var(--soft); text-align: right }
 .box p { margin: 16px 0 0; color: var(--soft); font-size: 15px } .box .row { margin-top: 24px }
 #stats { display: flex; gap: 44px; margin: 20px 0 0 } #stats dt { color: var(--soft); font-size: 15px } #stats dd { margin: 0; font-size: 32px; font-weight: 600; line-height: 1.25 }
-#menu[data-mode=over] :is(ul, p), #menu:not([data-mode=over]) #stats { display: none } #menu[data-mode=over] .box { width: min(460px, 100%) }
+#menu[data-mode=over] :is(ul, p, #invert), #menu:not([data-mode=over]) #stats { display: none } #menu[data-mode=over] .box { width: min(460px, 100%) }
 
 #pads { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); display: none; grid-template-columns: repeat(3, 74px); gap: 9px }
 #tLoop { grid-area: 1 / 2 } #tFlip { grid-area: 1 / 3 } #tBig { grid-area: 2 / 2; visibility: hidden } #tSalvo { grid-area: 2 / 3 } #tWater { grid-area: 3 / 1 } #tBoost { grid-area: 3 / 2 } #tGuns { grid-area: 3 / 3 } .armed #tBig { visibility: visible; border-color: #ffc52e }
@@ -85,7 +85,7 @@ h2 { margin: 0; font: 600 26px/1.2 var(--text) }
   <ul class="mouse"><li>Fly<span><kbd>Mouse</kbd></span></li><li>Boost<span><kbd>Shift</kbd></span></li><li>Guns<span><kbd>Left click</kbd></span></li><li>Missiles<span><kbd>Right click</kbd></span></li><li>Water<span><kbd>Space</kbd></span></li><li>Big bomb<span><kbd>F</kbd></span></li><li>Roll<span><kbd>Q</kbd><kbd>E</kbd></span></li><li>Flip<span><kbd>Z</kbd></span></li><li>Turn back<span><kbd>X</kbd></span></li><li>Camera<span><kbd>C</kbd></span></li><li>Sound<span><kbd>M</kbd></span></li><li>Pause<span><kbd>Esc</kbd></span></li></ul>
   <ul class="finger"><li>Fly<span>Drag anywhere</span></li><li>Roll<span>Flick sideways</span></li><li>Refill water<span>Fly low over the sea</span></li><li>Big bomb<span>Appears once charged</span></li></ul>
   <p class="mouse">Fly low over the sea to refill the water tank.</p>
-  <div class="row"><button id="mGo" class="main">Back</button><button class="link sound">Sound on</button></div>
+  <div class="row"><button id="mGo" class="main">Back</button><button class="link sound">Sound on</button><button id="invert" class="link">Invert vertical off</button></div>
 </div></section>
 <script>
 'use strict';
@@ -2540,6 +2540,9 @@ async function main() {
   let want = true; try { want = localStorage.getItem('fire-season-sound') !== 'off'; } catch { }
   const label = () => { for (const b of document.querySelectorAll('.sound')) b.textContent = want ? 'Sound on' : 'Sound off'; };
   const setSound = v => { want = v; label(); try { localStorage.setItem('fire-season-sound', v ? 'on' : 'off'); } catch { } if (S.piloted && sound.on !== v) sound.toggle(); };
+  // Inverted: push forward to dive, pull back to climb, on mouse, keys and touch. The sight mirrors the mouse, so the guns still fire through it
+  let invert = false; try { invert = localStorage.getItem('fire-season-invert') === 'on'; } catch { }
+  const setInvert = v => { invert = v; $('invert').textContent = v ? 'Invert vertical on' : 'Invert vertical off'; try { localStorage.setItem('fire-season-invert', v ? 'on' : 'off'); } catch { } };
   const centre = () => { P.x = W / 2; P.y = H / 2; }, release = () => { S.guns = S.salvo = S.pouring = S.burnHeld = false; S.spinHeld = 0; keys.clear(); };
   // Browsers allow sound only after a press, so the game starts with one: it is heard from the first second
   const start = () => { if (S.piloted) return; centre(); S.altHold = S.y; body.add('flying'); sim.begin(); if (want && !sound.on) sound.toggle(); setTimeout(() => body.add('known'), 20000); };
@@ -2558,7 +2561,7 @@ async function main() {
   addEventListener('mousemove', e => {
     if (P.touch && performance.now() - P.touch < 900) return;
     const dx = P.rx == null ? 0 : e.clientX - P.rx, dy = P.ry == null ? 0 : e.clientY - P.ry; P.rx = e.clientX; P.ry = e.clientY; if (idle()) return;
-    P.x = clamp(follow(P.x, dx, P.rx), 0, W); P.y = clamp(follow(P.y, dy, P.ry), 0, H);
+    P.x = clamp(follow(P.x, dx, P.rx), 0, W); P.y = clamp(invert && S.view !== VIEW.TOP ? follow(P.y, -dy, H - P.ry) : follow(P.y, dy, P.ry), 0, H);      // from above, the mouse points at a place on the map
   });
   // Mouse events rather than pointer events: each button reports its own press while another is held.
   addEventListener('mousedown', e => { if (ui(e) || (P.touch && performance.now() - P.touch < 900)) return; e.preventDefault(); window.focus(); if (idle()) return; if (e.button === 0) S.guns = true; else if (e.button === 2) S.salvo = true; else if (e.button === 1) sim.release(); });
@@ -2584,6 +2587,7 @@ async function main() {
   for (const b of document.querySelectorAll('.sound')) b.addEventListener('click', () => { setSound(!want); });
   $('go').addEventListener('click', start); $('keys').addEventListener('click', () => open('keys')); $('mGo').addEventListener('click', shut); $('pause').addEventListener('click', pause);
   $('menu').addEventListener('mousedown', e => { if (e.target === $('menu') && mode === 'keys') shut(); }); label();
+  $('invert').addEventListener('click', () => setInvert(!invert)); setInvert(invert);
   // Touch: drag anywhere is the stick; buttons do the rest, all at the same time.
   let stick = null;
   const touchOn = () => { P.touch = performance.now(); document.body.classList.add('touch'); };
@@ -2598,12 +2602,12 @@ async function main() {
 
   const curve = v => { const a = Math.abs(v); return a < .035 ? 0 : Math.sign(v) * Math.pow(Math.min(1, (a - .035) / .965), 1.3); };
   function readInput(cam, dt) {
-    const I = S.in, touchy = document.body.classList.contains('touch'), cx = W / 2; P.cy = H / 2;
+    const I = S.in, touchy = document.body.classList.contains('touch'), cx = W / 2, up = invert ? -1 : 1; P.cy = H / 2;
     const span = Math.min(W * .44, H * .62); let x = 0, y = 0, climb = 0; I.head = null;
-    if (stick) { const dx = stick.x - stick.ox, dy = stick.y - stick.oy; if (S.view === VIEW.TOP) { if (Math.hypot(dx, dy) > 14) I.head = Math.atan2(dx, -dy); } else { x = curve(clamp(dx / 95, -1, 1)); y = curve(clamp(-dy / 95, -1, 1)); } }
+    if (stick) { const dx = stick.x - stick.ox, dy = stick.y - stick.oy; if (S.view === VIEW.TOP) { if (Math.hypot(dx, dy) > 14) I.head = Math.atan2(dx, -dy); } else { x = curve(clamp(dx / 95, -1, 1)); y = curve(clamp(-dy / 95, -1, 1)) * up; } }
     else if (S.view === VIEW.TOP) { const dx = P.x - cx, dy = P.y - H / 2; if (!document.body.classList.contains('touch') && Math.hypot(dx, dy) > 36) I.head = Math.atan2(dx, -dy); }
     else if (!document.body.classList.contains('touch')) { x = curve(clamp((P.x - cx) / span, -1, 1)); y = curve(clamp((P.cy - P.y) / (Math.min(P.cy, H - P.cy) * .92), -1, 1)); }
-    const kx = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0), ky = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
+    const kx = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0), ky = ((keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0)) * up;
     if (kx) { x = kx * .8; I.head = null; } if (ky) { if (S.view === VIEW.TOP) climb = ky; else y = ky * .7; }
     I.x = x; I.y = y; I.climb = climb;
     // Where the guns point: through the cursor, or straight ahead when there is none
