@@ -1,0 +1,18 @@
+{
+  "name": "fire-season",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A fighter jet game that runs in the browser, in one HTML file",
+  "homepage": "https://fire-season.pages.dev",
+  "license": "MIT",
+  "author": "Nikhil Dhaliya",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "npm run test:desktop && npm run test:phone",
+    "test:desktop": "node tests/keys.mjs",
+    "test:phone": "node tests/touch.mjs 9394 390 844 upright && node tests/touch.mjs 9395 844 390 sideways",
+    "bot": "node tests/bot.mjs",
+    "fps": "node tests/fps.mjs"
+  }
+}

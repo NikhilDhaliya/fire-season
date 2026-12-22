@@ -1,0 +1,5 @@
+.wrangler/
+node_modules/
+deploy/public/index.html
+.env*
+.DS_Store
