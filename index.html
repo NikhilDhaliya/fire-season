@@ -28,7 +28,7 @@ canvas, #still img, #shade { position: fixed; inset: 0; width: 100%; height: 100
 .flying #shade::before { opacity: 0 } .flying #shade::after { opacity: 1 }
 
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer }
-button:focus-visible { outline: 2px solid #fff; outline-offset: 3px }
+button:focus-visible, .pad button:focus { outline: 2px solid #fff; outline-offset: 3px }
 #title { position: fixed; left: var(--side); right: var(--side); bottom: max(clamp(28px, 8vh, 76px), env(safe-area-inset-bottom)); transition: opacity .45s, visibility 0s .45s; pointer-events: none }
 .flying #title { opacity: 0; visibility: hidden } .menu #title { opacity: 0; transition: opacity .2s }
 h1 { margin: 0 0 0 -.05em; font: 700 clamp(40px, 5.5vw, 96px)/1 "Fire Season Wide", "Arial Black", sans-serif; letter-spacing: -.02em }
@@ -41,8 +41,8 @@ h1 { margin: 0 0 0 -.05em; font: 700 clamp(40px, 5.5vw, 96px)/1 "Fire Season Wid
 .link { padding: 11px 0; text-decoration: underline transparent; text-underline-offset: 5px; text-decoration-thickness: 1px; transition: text-decoration-color .2s } .sound { min-width: 5.2em; text-align: left }
 
 kbd { display: inline-block; min-width: 25px; padding: 1px 7px 2px; border: 1px solid rgba(255, 255, 255, .42); border-radius: 5px; font: 600 12.5px/1.5 var(--text); text-align: center; white-space: nowrap }
-#hints { position: fixed; right: max(26px, env(safe-area-inset-right)); bottom: 20px; display: flex; gap: 22px; font-size: 14px; pointer-events: none; opacity: 0; transition: opacity .8s; text-shadow: 0 1px 6px rgba(3, 24, 40, .8) } #hints kbd { margin-right: 8px; background: rgba(3, 24, 40, .4) }
-.flying:not(.known):not(.menu) #hints { opacity: 1; transition-delay: 1.2s } .touch #hints { display: none } @media (max-width: 1080px) { #hints span:nth-child(n + 4):not(:last-child) { display: none } }
+.hints { position: fixed; right: max(26px, env(safe-area-inset-right)); bottom: 20px; display: flex; gap: 22px; font-size: 14px; pointer-events: none; opacity: 0; transition: opacity .8s; text-shadow: 0 1px 6px rgba(3, 24, 40, .8) } .hints kbd { margin-right: 8px; background: rgba(3, 24, 40, .4) }
+.flying:not(.known):not(.menu) .hints { opacity: 1; transition-delay: 1.2s } @media (max-width: 1080px) { .hints span:nth-child(n + 4):not(:last-child) { display: none } }
 
 #menu { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(3, 20, 33, .5); transition: opacity .25s, visibility 0s } #menu:not(.open) { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s, visibility 0s .2s }
 .box { width: min(640px, 100%); max-height: 100%; overflow: auto; touch-action: pan-y; padding: 28px 32px 26px; border: 1px solid var(--line); border-radius: 14px; background: rgba(6, 29, 45, .97) }
@@ -56,7 +56,7 @@ h2 { margin: 0; font: 600 26px/1.2 var(--text) }
 #tLoop { grid-area: 1 / 2 } #tFlip { grid-area: 1 / 3 } #tBig { grid-area: 2 / 2; visibility: hidden } #tSalvo { grid-area: 2 / 3 } #tWater { grid-area: 3 / 1 } #tBoost { grid-area: 3 / 2 } #tGuns { grid-area: 3 / 3 } .armed #tBig { visibility: visible; border-color: #ffc52e }
 #pads button, #pause { border-radius: 50%; border: 1px solid rgba(255, 255, 255, .45); background: rgba(5, 32, 50, .46); touch-action: none } #pads button { height: 74px; font-size: 13.5px; font-weight: 600 } #pads button.on { background: #fff; color: var(--navy) }
 #pause { position: fixed; left: max(16px, env(safe-area-inset-left)); top: max(16px, env(safe-area-inset-top)); width: 46px; height: 46px; display: none } #pause::before { content: ""; display: block; width: 14px; height: 15px; margin: auto; border: solid #fff; border-width: 0 4.5px }
-.touch.flying:not(.menu) #pads, .touch.flying:not(.menu) #pause { display: grid } .touch .mouse, body:not(.touch) .finger { display: none !important }
+.touch.flying:not(.menu) #pads, .touch.flying:not(.menu) #pause { display: grid } .touch .mouse, body:not(.touch) .finger, .pad :is(ul, div).mouse, body:not(.pad) .gamepad { display: none !important }
 @media (orientation: portrait) and (max-width: 700px) {
   #shade::before { background: linear-gradient(transparent 46%, rgba(3, 24, 40, .66) 78%) }
   .row { flex-wrap: wrap } #go, .main { width: 100% } #title .row { justify-content: space-between } .sound { text-align: right } .box { padding: 24px 22px 18px } .box ul { grid-template-columns: 1fr } #stats { gap: 12px; justify-content: space-between } #stats dd { font-size: 25px } #title { bottom: max(26px, env(safe-area-inset-bottom)) } #title .row { margin-top: 18px } .box .row { justify-content: center } .box .sound { text-align: center }
@@ -76,13 +76,15 @@ h2 { margin: 0; font: 600 26px/1.2 var(--text) }
   <div class="row"><button id="go" disabled><span id="goText">Loading</span><span id="fill" aria-hidden="true">Loading</span></button><button id="keys" class="link">Controls</button><button class="link sound">Sound on</button></div>
   <p id="status" role="status" hidden></p>
 </main>
-<div id="hints" aria-hidden="true"><span><kbd>Left click</kbd>Guns</span><span><kbd>Right click</kbd>Missiles</span><span><kbd>Shift</kbd>Boost</span><span><kbd>Space</kbd>Water</span><span><kbd>F</kbd>Bomb</span><span><kbd>Esc</kbd>Pause</span></div>
+<div class="hints mouse" aria-hidden="true"><span><kbd>Left click</kbd>Guns</span><span><kbd>Right click</kbd>Missiles</span><span><kbd>Shift</kbd>Boost</span><span><kbd>Space</kbd>Water</span><span><kbd>F</kbd>Bomb</span><span><kbd>Esc</kbd>Pause</span></div>
+<div class="hints gamepad" aria-hidden="true"><span><kbd data-ps="R2">RT</kbd>Guns</span><span><kbd data-ps="L2">LT</kbd>Missiles</span><span><kbd data-ps="Cross">A</kbd>Boost</span><span><kbd data-ps="Square">X</kbd>Water</span><span><kbd>D-pad</kbd>Bomb</span><span><kbd data-ps="Options">Start</kbd>Pause</span></div>
 <button id="pause" aria-label="Pause"></button>
 <div id="pads"><button id="tLoop">Flip</button><button id="tFlip">Turn</button><button id="tBig">Bomb</button><button id="tWater">Water</button><button id="tBoost">Boost</button><button id="tSalvo">Missiles</button><button id="tGuns">Guns</button></div>
 <section id="menu" role="dialog" aria-modal="true" aria-labelledby="menuHead"><div class="box">
   <h2 id="menuHead">Controls</h2>
   <dl id="stats"><div><dt>Score</dt><dd id="mScore"></dd></div><div><dt>Wave</dt><dd id="mWave"></dd></div><div><dt id="mBestName">Best</dt><dd id="mBest"></dd></div></dl>
   <ul class="mouse"><li>Fly<span><kbd>Mouse</kbd></span></li><li>Boost<span><kbd>Shift</kbd></span></li><li>Guns<span><kbd>Left click</kbd></span></li><li>Missiles<span><kbd>Right click</kbd></span></li><li>Water<span><kbd>Space</kbd></span></li><li>Big bomb<span><kbd>F</kbd></span></li><li>Roll<span><kbd>Q</kbd><kbd>E</kbd></span></li><li>Flip<span><kbd>Z</kbd></span></li><li>Turn back<span><kbd>X</kbd></span></li><li>Camera<span><kbd>C</kbd></span></li><li>Sound<span><kbd>M</kbd></span></li><li>Pause<span><kbd>Esc</kbd></span></li></ul>
+  <ul class="gamepad"><li>Fly<span><kbd>Left stick</kbd></span></li><li>Boost<span><kbd data-ps="Cross">A</kbd></span></li><li>Guns<span><kbd data-ps="R2">RT</kbd></span></li><li>Missiles<span><kbd data-ps="L2">LT</kbd></span></li><li>Water<span><kbd data-ps="Square">X</kbd></span></li><li>Big bomb<span><kbd>D-pad</kbd></span></li><li>Roll<span><kbd data-ps="L1">LB</kbd><kbd data-ps="R1">RB</kbd></span></li><li>Flip<span><kbd data-ps="Circle">B</kbd></span></li><li>Turn back<span><kbd data-ps="Triangle">Y</kbd></span></li><li>Camera<span><kbd data-ps="Create">Select</kbd></span></li><li>Climb, seen from above<span><kbd>Right stick</kbd></span></li><li>Pause<span><kbd data-ps="Options">Start</kbd></span></li></ul>
   <ul class="finger"><li>Fly<span>Drag anywhere</span></li><li>Roll<span>Flick sideways</span></li><li>Refill water<span>Fly low over the sea</span></li><li>Big bomb<span>Appears once charged</span></li></ul>
   <p class="mouse">Fly low over the sea to refill the water tank.</p>
   <div class="row"><button id="mGo" class="main">Back</button><button class="link sound">Sound on</button><button id="invert" class="link">Invert vertical off</button></div>
@@ -2417,7 +2419,7 @@ function makeHud(canvas, sim) {
 
       // Sight: it sits on the cursor, because the guns go where you point
       if (alive) {
-        const s = S.sight && S.sight.e, a = touchy ? proj(V.mad([S.x, S.y, S.z], sim.dirOf(S.h, S.p), 900)) : P; spread += ((S.guns ? 1 : 0) - spread) * (1 - Math.exp(-dt * 16)); S.tick = Math.max(0, S.tick - dt * 9); S.killT = Math.max(0, S.killT - dt * 4);
+        const s = S.sight && S.sight.e, a = touchy || P.pad ? proj(V.mad([S.x, S.y, S.z], sim.dirOf(S.h, S.p), 900)) : P; spread += ((S.guns ? 1 : 0) - spread) * (1 - Math.exp(-dt * 16)); S.tick = Math.max(0, S.tick - dt * 9); S.killT = Math.max(0, S.killT - dt * 4);
         const r = (13 + spread * 5 + (S.guns ? Math.random() * 2 : 0)) * u; c.strokeStyle = s ? RED : INK; c.lineWidth = 2 * u; c.beginPath(); for (let i = 0; i < 4; i++) { const q = i * TAU / 4, x = Math.cos(q), y = Math.sin(q); c.moveTo(a.x + x * r, a.y + y * r); c.lineTo(a.x + x * (r + 8 * u), a.y + y * (r + 8 * u)); } c.stroke(); c.fillStyle = s ? RED : INK; c.beginPath(); c.arc(a.x, a.y, 1.8 * u, 0, TAU); c.fill();
         if (S.tick > 0 || S.killT > 0) { const k = S.killT > 0, q = (k ? 13 + (1 - S.killT) * 12 : 7) * u, w = (k ? 11 : 6) * u; c.globalAlpha = fade * (k ? S.killT : S.tick); c.strokeStyle = k ? YEL : '#fff'; c.lineWidth = (k ? 3.2 : 2) * u; c.beginPath(); for (const [x, y] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { c.moveTo(a.x + x * q, a.y + y * q); c.lineTo(a.x + x * (q + w), a.y + y * (q + w)); } c.stroke(); c.globalAlpha = fade; }
       }
@@ -2434,7 +2436,7 @@ function makeHud(canvas, sim) {
       // Aircraft: bottom left, or under the village on a phone held upright
       const lw = Math.max(48, 52 * u), bw = 118 * u, hx = m + lw + bw + 12 * u, by = slim ? m + 90 * u : H - m - 22 * u, row = (y, name, v, col) => { text(name, m, y, sm, SOFT, 'left', UI, 500); bar(m + lw, y - sm * .36 - 2.5 * u, bw, 5 * u, v, col); };
       row(by - 22 * u, 'Hull', S.hp / 100, S.hp < 35 ? WARM : INK); row(by, 'Water', S.water, BLUE); row(by + 22 * u, 'Bomb', G.big, G.big >= 1 ? YEL : 'rgba(255, 197, 46, .7)');
-      if (S.water < .05 && alive && !(S.skim > 0)) text('Fly low over the sea to refill', hx, by, sm, INK); if (S.skim > .3 && S.water < 1) text('Refilling', hx, by, sm, INK); if (G.big >= 1 && !touchy) text('Press F', hx, by + 22 * u, sm, INK);
+      if (S.water < .05 && alive && !(S.skim > 0)) text('Fly low over the sea to refill', hx, by, sm, INK); if (S.skim > .3 && S.water < 1) text('Refilling', hx, by, sm, INK); if (G.big >= 1 && !touchy) text(P.pad ? 'Press the D-pad' : 'Press F', hx, by + 22 * u, sm, INK);
       // Speed, and what is running out
       const sy = by + (slim ? 58 : -54) * u, fast = S.burn > .5 ? YEL : INK, kw = text(num(S.spd * 3.6), m, sy, (27 + 4 * Math.min(1, sim.hurry())) * u, fast); text('km/h', m + kw + 6 * u, sy, sm, SOFT, 'left', UI, 500);
       let py = sy + (slim ? 28 : -42) * u; for (const k in S.pow) if (S.pow[k] > 0) { const P = sim.POWERS[k]; text(P.name, m, py, sm, COL[k]); bar(m + 98 * u, py - sm * .36 - 2.5 * u, 72 * u, 5 * u, S.pow[k] / P.t, S.pow[k] < 2 && Math.sin(S.time * 16) < 0 ? INK : COL[k]); py += (slim ? 22 : -22) * u; }
@@ -2536,7 +2538,7 @@ async function main() {
   addEventListener('resize', resize); resize();
 
   /* Pointer, buttons, keys, touch */
-  const P = { x: W / 2, y: H / 2, rx: null, ry: null, touch: false }, keys = new Set(), body = document.body.classList, idle = () => !S.piloted || !!mode || G.over;
+  const P = { x: W / 2, y: H / 2, rx: null, ry: null, touch: false, pad: false }, keys = new Set(), body = document.body.classList, idle = () => !S.piloted || !!mode || G.over;
   let want = true; try { want = localStorage.getItem('fire-season-sound') !== 'off'; } catch { }
   const label = () => { for (const b of document.querySelectorAll('.sound')) b.textContent = want ? 'Sound on' : 'Sound off'; };
   const setSound = v => { want = v; label(); try { localStorage.setItem('fire-season-sound', v ? 'on' : 'off'); } catch { } if (S.piloted && sound.on !== v) sound.toggle(); };
@@ -2544,8 +2546,9 @@ async function main() {
   let invert = false; try { invert = localStorage.getItem('fire-season-invert') === 'on'; } catch { }
   const setInvert = v => { invert = v; $('invert').textContent = v ? 'Invert vertical on' : 'Invert vertical off'; try { localStorage.setItem('fire-season-invert', v ? 'on' : 'off'); } catch { } };
   const centre = () => { P.x = W / 2; P.y = H / 2; }, release = () => { S.guns = S.salvo = S.pouring = S.burnHeld = false; S.spinHeld = 0; keys.clear(); };
+  let known = 0; const teach = () => { clearTimeout(known); body.remove('known'); known = setTimeout(() => body.add('known'), 20000); };      // key hints, for the first 20 seconds
   // Browsers allow sound only after a press, so the game starts with one: it is heard from the first second
-  const start = () => { if (S.piloted) return; centre(); S.altHold = S.y; body.add('flying'); sim.begin(); if (want && !sound.on) sound.toggle(); setTimeout(() => body.add('known'), 20000); };
+  const start = () => { if (S.piloted) return; centre(); S.altHold = S.y; body.add('flying'); sim.begin(); if (want && !sound.on) sound.toggle(); teach(); };
   const open = m => {
     mode = m; body.add('menu'); $('menu').dataset.mode = m; $('menu').classList.add('open'); $('menuHead').textContent = { keys: 'Controls', pause: 'Paused', over: 'Village lost' }[m]; $('mGo').textContent = { keys: 'Back', pause: 'Resume', over: 'Play again' }[m];
     if (m === 'pause') { release(); sound.hold(true); } if (m === 'over') { release(); const n = v => v.toLocaleString('en-US'); $('mScore').textContent = n(G.score); $('mWave').textContent = G.wave; $('mBest').textContent = n(G.best); $('mBestName').textContent = G.score && G.score >= G.best ? 'New best' : 'Best'; }
@@ -2560,18 +2563,18 @@ async function main() {
   const follow = (v, d, real) => { const gap = real - v - d, k = Math.abs(d) * .8; return v + d + clamp(gap, -k, k); };
   addEventListener('mousemove', e => {
     if (P.touch && performance.now() - P.touch < 900) return;
-    const dx = P.rx == null ? 0 : e.clientX - P.rx, dy = P.ry == null ? 0 : e.clientY - P.ry; P.rx = e.clientX; P.ry = e.clientY; if (idle()) return;
+    const dx = P.rx == null ? 0 : e.clientX - P.rx, dy = P.ry == null ? 0 : e.clientY - P.ry; P.rx = e.clientX; P.ry = e.clientY; if (P.pad) { if ((nudge += Math.hypot(dx, dy)) < 12) return; padOff(); } if (idle()) return;
     P.x = clamp(follow(P.x, dx, P.rx), 0, W); P.y = clamp(invert && S.view !== VIEW.TOP ? follow(P.y, -dy, H - P.ry) : follow(P.y, dy, P.ry), 0, H);      // from above, the mouse points at a place on the map
   });
   // Mouse events rather than pointer events: each button reports its own press while another is held.
-  addEventListener('mousedown', e => { if (ui(e) || (P.touch && performance.now() - P.touch < 900)) return; e.preventDefault(); window.focus(); if (idle()) return; if (e.button === 0) S.guns = true; else if (e.button === 2) S.salvo = true; else if (e.button === 1) sim.release(); });
+  addEventListener('mousedown', e => { if (ui(e) || (P.touch && performance.now() - P.touch < 900)) return; e.preventDefault(); window.focus(); padOff(); if (idle()) return; if (e.button === 0) S.guns = true; else if (e.button === 2) S.salvo = true; else if (e.button === 1) sim.release(); });
   addEventListener('mouseup', e => { if (e.button === 0) S.guns = false; else if (e.button === 2) S.salvo = false; });
   addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('blur', () => { release(); pause(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   addEventListener('wheel', e => { if (S.view === VIEW.TOP && !idle()) { S.altHold = clamp(S.altHold - Math.sign(e.deltaY) * 45, 20, 2400); } }, { passive: true });
   const steerKeys = { KeyW: 1, KeyS: 1, KeyA: 1, KeyD: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
   addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return; const yes = e.code === 'Space' || e.code === 'Enter';
+    if (e.metaKey || e.ctrlKey || e.altKey) return; padOff(); const yes = e.code === 'Space' || e.code === 'Enter';
     if (yes && document.activeElement && document.activeElement.matches('button:focus-visible')) return;      // that button hears it
     if (e.code === 'KeyM') { if (!e.repeat) setSound(!want); return; }
     if (e.code === 'Escape') { if (!e.repeat) { if (mode === 'keys' || mode === 'pause') shut(); else pause(); } return; }
@@ -2590,7 +2593,7 @@ async function main() {
   $('invert').addEventListener('click', () => setInvert(!invert)); setInvert(invert);
   // Touch: drag anywhere is the stick; buttons do the rest, all at the same time.
   let stick = null;
-  const touchOn = () => { P.touch = performance.now(); document.body.classList.add('touch'); };
+  const touchOn = () => { padOff(); P.touch = performance.now(); document.body.classList.add('touch'); };
   addEventListener('touchstart', e => { touchOn(); if (ui(e)) return; e.preventDefault(); if (idle()) return; for (const t of e.changedTouches) if (!ui(t) && !stick) { stick = { t: e.timeStamp, id: t.identifier, ox: t.clientX, oy: t.clientY, x: t.clientX, y: t.clientY }; } }, { passive: false });
   addEventListener('touchmove', e => { touchOn(); if (mode) return; for (const t of e.changedTouches) if (stick && t.identifier === stick.id) { stick.x = t.clientX; stick.y = t.clientY; } e.preventDefault(); }, { passive: false });
   const lift = e => { touchOn(); for (const t of e.changedTouches) if (stick && t.identifier === stick.id) { const dx = stick.x - stick.ox, dy = stick.y - stick.oy; if (e.timeStamp - stick.t < 320 && Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.6) sim.roll(Math.sign(dx)); stick = null; } };      // a quick flick sideways rolls
@@ -2600,11 +2603,55 @@ async function main() {
   down('tGuns', 'guns'); down('tSalvo', 'salvo'); down('tWater', 'pouring'); down('tBoost', 'burnHeld'); hold('tFlip', () => { if (!idle()) sim.flip(); }); hold('tLoop', () => { if (!idle()) sim.loop(); }); hold('tBig', () => { if (!idle()) sim.release(); });
   if (matchMedia('(hover: none) and (pointer: coarse)').matches) document.body.classList.add('touch');
 
+  // Gamepad, read every frame; two or more count as one. Browsers name the buttons of the pads they know ("standard"); for the
+  // rest the number of buttons tells the layout: 15 is the usual PC and Android pad, 11 an Xbox pad as Linux reports it
+  const [bA, bB, bX, bY, bLB, bRB, bLT, bRT, bView, bStart, bUp, bDown, bLeft, bRight] = [...Array(14).keys()].map(i => 1 << i), CROSS = bUp | bDown | bLeft | bRight;
+  const LAYOUT = { std: { b: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15], ry: 3 }, 15: { b: [0, 1, 3, 4, 6, 7, 8, 9, 10, 11], ry: 3, lt: 5, rt: 4 }, 11: { b: [0, 1, 2, 3, 4, 5, -1, -1, 6, 7], ry: 4, lt: 2, rt: 5 } };
+  const pad = { on: 0, nav: 0, x: 0, y: 0, ry: 0, ps: false }; let nudge = 0, taught = false, named = false;
+  function readPads() {
+    let list = [], on = 0, far = 0; pad.x = pad.y = pad.ry = 0; try { list = navigator.getGamepads(); } catch { }      // a page that frames the game can forbid it
+    for (const g of list) {
+      if (!g || !g.connected) continue; const std = g.mapping === 'standard', a = g.axes, wide = a.length > 8, L = std ? LAYOUT.std : LAYOUT[g.buttons.length] || LAYOUT.std; let mine = 0;
+      L.b.forEach((i, k) => { const q = g.buttons[i]; if (q && (q.pressed || q.value > .3)) mine |= 1 << k; });
+      if (!std) {      // triggers and the D-pad come as axes: a pair on Linux, one dial of eight steps in slot 9 elsewhere
+        if (!wide) { if (a[L.lt] > .2) mine |= bLT; if (a[L.rt] > .2) mine |= bRT; if (a[6] < -.5) mine |= bLeft; if (a[6] > .5) mine |= bRight; if (a[7] < -.5) mine |= bUp; if (a[7] > .5) mine |= bDown; }
+        else if (a[9] && a[9] < 1.05) { const d = Math.round((a[9] + 1) * 3.5); if (d === 7 || d < 2) mine |= bUp; if (d > 0 && d < 4) mine |= bRight; if (d > 2 && d < 6) mine |= bDown; if (d > 4) mine |= bLeft; }
+      }
+      const x = a[0] || 0, y = a[1] || 0, m = Math.hypot(x, y), k = clamp((m - .15) / .8, 0, 1) / (m || 1), ry = a[!std && wide ? 5 : L.ry] || 0;
+      if (m > far) { far = m; pad.x = x * k; pad.y = y * k; } if (Math.abs(ry) > Math.max(.2, Math.abs(pad.ry))) pad.ry = ry;
+      if (mine && !(mine & pad.on)) pad.ps = /054c|playstation|dualsense|dualshock/i.test(g.id); on |= mine;
+    }
+    pad.on = on;
+  }
+  function padOn() {
+    nudge = 0; if (named !== pad.ps) { named = pad.ps; for (const k of document.querySelectorAll('[data-ps]')) { k.dataset.xb = k.dataset.xb || k.textContent; k.textContent = named ? k.dataset.ps : k.dataset.xb; } }
+    if (P.pad) return; P.pad = true; stick = null; centre(); body.remove('touch'); body.add('pad');
+    if (S.piloted && !taught) teach(); taught = true;
+  }
+  function padOff() { if (P.pad) { P.pad = false; body.remove('pad'); } }
+  function pollPads() {
+    const was = pad.on, navWas = pad.nav; readPads(); const up = was & ~pad.on, hit = document.hasFocus() ? pad.on & ~was : 0;
+    pad.nav = pad.on & CROSS | (pad.y < -.6 ? bUp : pad.y > .6 ? bDown : pad.x < -.6 ? bLeft : pad.x > .6 ? bRight : 0);
+    if (up & bRT) S.guns = false; if (up & bLT) S.salvo = false; if (up & bX) S.pouring = false; if (up & bA) S.burnHeld = false; if (up & bLB && S.spinHeld < 0 || up & bRB && S.spinHeld > 0) S.spinHeld = 0;
+    if (hit || Math.hypot(pad.x, pad.y) > .3) padOn(); if (!P.pad || !document.hasFocus()) return;
+    if (hit & bStart) return mode ? shut() : S.piloted ? pause() : start();
+    if (idle()) {      // the start screen and the panels: D-pad or stick to move, A to press, B to go back
+      if (!mode && S.piloted) return; const all = [...document.querySelectorAll(mode ? '#menu button' : '#title button')].filter(b => b.offsetParent && !b.disabled), i = all.indexOf(document.activeElement), nav = pad.nav & ~navWas, d = (nav & (bDown | bRight) ? 1 : 0) - (nav & (bUp | bLeft) ? 1 : 0);
+      if (d && all.length) all[i < 0 ? 0 : (i + d + all.length) % all.length].focus({ preventScroll: true });
+      if (hit & bA) (all[i] || all[0]).click(); else if (hit & bB && (mode === 'keys' || mode === 'pause')) shut(); return;
+    }
+    if (hit & bRT) S.guns = true; if (hit & bLT) S.salvo = true; if (hit & bX) S.pouring = true; if (hit & bA) S.burnHeld = true;
+    if (hit & bLB) { S.spinHeld = -1; sim.roll(-1); } if (hit & bRB) { S.spinHeld = 1; sim.roll(1); }
+    if (hit & bB) sim.loop(); if (hit & bY) sim.flip(); if (hit & CROSS) sim.release(); if (hit & bView) cycle();
+  }
+  addEventListener('gamepaddisconnected', () => { if (P.pad) { release(); pause(); } });      // the batteries ran out mid-fight
+
   const curve = v => { const a = Math.abs(v); return a < .035 ? 0 : Math.sign(v) * Math.pow(Math.min(1, (a - .035) / .965), 1.3); };
   function readInput(cam, dt) {
-    const I = S.in, touchy = document.body.classList.contains('touch'), cx = W / 2, up = invert ? -1 : 1; P.cy = H / 2;
+    const I = S.in, touchy = P.pad || document.body.classList.contains('touch'), cx = W / 2, up = invert ? -1 : 1; P.cy = H / 2;
     const span = Math.min(W * .44, H * .62); let x = 0, y = 0, climb = 0; I.head = null;
     if (stick) { const dx = stick.x - stick.ox, dy = stick.y - stick.oy; if (S.view === VIEW.TOP) { if (Math.hypot(dx, dy) > 14) I.head = Math.atan2(dx, -dy); } else { x = curve(clamp(dx / 95, -1, 1)); y = curve(clamp(-dy / 95, -1, 1)) * up; } }
+    else if (P.pad) { if (S.view === VIEW.TOP) { if (Math.hypot(pad.x, pad.y) > .2) I.head = Math.atan2(pad.x, -pad.y); climb = -pad.ry; } else { x = curve(clamp(pad.x * 1.2, -1, 1)); y = curve(clamp(-pad.y * 1.2, -1, 1)) * up; } }
     else if (S.view === VIEW.TOP) { const dx = P.x - cx, dy = P.y - H / 2; if (!document.body.classList.contains('touch') && Math.hypot(dx, dy) > 36) I.head = Math.atan2(dx, -dy); }
     else if (!document.body.classList.contains('touch')) { x = curve(clamp((P.x - cx) / span, -1, 1)); y = curve(clamp((P.cy - P.y) / (Math.min(P.cy, H - P.cy) * .92), -1, 1)); }
     const kx = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0), ky = ((keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0)) * up;
@@ -2645,7 +2692,7 @@ async function main() {
     if (G.over && !G.overAt) { G.overAt = S.time; setTimeout(() => { if (G.over && !mode) open('over'); }, 1500); try { localStorage.setItem('fire-season-best', G.best); } catch { } } else if (!G.over) G.overAt = 0;
     body.toggle('armed', G.big >= 1); body.toggle('over', G.over);
   }
-  function tick(now) { requestAnimationFrame(tick); const ms = now - last; last = now; if (manual || mode === 'pause') return; adapt(ms, now); frame(Math.max(.001, Math.min(ms / 1000, .1)), ms); }
+  function tick(now) { requestAnimationFrame(tick); const ms = now - last; last = now; pollPads(); if (manual || mode === 'pause') return; adapt(ms, now); frame(Math.max(.001, Math.min(ms / 1000, .1)), ms); }
   $('goText').textContent = $('fill').textContent = 'Play'; $('go').disabled = false; body.add('ready'); requestAnimationFrame(n => { last = n; tick(n); });
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); fail('The graphics driver was reset. Reload the page to play again.'); });
   window.game = { start, world, sim, ren, S, frame, setLevel, get level() { return lvl; }, set manual(v) { manual = v; }, sound };

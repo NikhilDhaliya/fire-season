@@ -12,21 +12,21 @@ else: the islands, the jet, the clouds, the fire and every sound are made by cod
 
 ## Controls
 
-| | Mouse and keyboard | Phone |
-|---|---|---|
-| Fly and aim | Mouse, or WASD and the arrow keys to steer | Drag anywhere |
-| Guns | Left click | Guns |
-| Missiles | Right click | Missiles |
-| Boost | Shift | Boost |
-| Drop water | Space | Water |
-| Big bomb | F | Bomb, once it is charged |
-| Roll | Q and E, hold to keep rolling | Flick sideways |
-| Flip | Z | Flip |
-| Turn back | X | Turn |
-| Camera | C | |
-| Sound | M | In the pause menu |
-| Pause | Esc | Pause button, top left |
-| Invert vertical | In Controls and the pause menu | In Controls and the pause menu |
+| | Mouse and keyboard | Controller | Phone |
+|---|---|---|---|
+| Fly and aim | Mouse, or WASD and the arrow keys to steer | Left stick | Drag anywhere |
+| Guns | Left click | RT | Guns |
+| Missiles | Right click | LT | Missiles |
+| Boost | Shift | A | Boost |
+| Drop water | Space | X | Water |
+| Big bomb | F | D-pad | Bomb, once it is charged |
+| Roll | Q and E, hold to keep rolling | LB and RB, hold to keep rolling | Flick sideways |
+| Flip | Z | B | Flip |
+| Turn back | X | Y | Turn |
+| Camera | C | Select |  |
+| Sound | M | In the pause menu | In the pause menu |
+| Pause | Esc | Start | Pause button, top left |
+| Invert vertical | In Controls and the pause menu | In Controls and the pause menu | In Controls and the pause menu |
 
 ## How to play
 
@@ -64,11 +64,12 @@ game.sim.G.wave = 4; game.sim.foes.length = 0; game.sim.wave()
 
 ## Tests
 
-They drive the real page in headless Chrome with real mouse, keyboard and touch input. You need Node 22 or later and
+They drive the real page in headless Chrome with real mouse, keyboard and touch input, and with made-up
+controllers. You need Node 22 or later and
 Chrome, and there is nothing to `npm install`.
 
 ```sh
-npm test              # controls on a desktop and on a phone, both ways up
+npm test              # controls on a desktop, on a phone both ways up, and on five kinds of controller
 npm run bot           # an automatic player fights for five minutes of game time
 npm run fps           # frame rate in a real fight
 ```
